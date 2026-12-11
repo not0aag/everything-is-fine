@@ -14,3 +14,4 @@ pub mod faults;
 pub mod kv;
 pub mod raft;
 pub mod rng;
+pub mod sim;
