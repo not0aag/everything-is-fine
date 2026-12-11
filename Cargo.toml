@@ -1,0 +1,29 @@
+[package]
+name = "everything-is-fine"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Deterministic simulation testing for a Raft key-value store: seeded faults, linearizability checking, shrinking and replayable timelines."
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/not0aag/everything-is-fine"
+readme = "README.md"
+keywords = ["raft", "simulation", "distributed-systems", "linearizability", "testing"]
+categories = ["development-tools::testing", "simulation"]
+publish = false
+
+[lib]
+name = "fine"
+path = "src/lib.rs"
+
+[dependencies]
+
+[profile.release]
+debug = 1
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+unwrap_used = "warn"
+expect_used = "warn"
