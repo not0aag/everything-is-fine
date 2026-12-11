@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="150" viewBox="0 0 1280 150">
+<rect width="1280" height="150" rx="10" fill="#16171b"/>
+<g font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" text-anchor="middle">
+<text x="160" y="66" font-size="40" font-weight="700" fill="#e69f00">3.9 s</text>
+<text x="160" y="98" font-size="17" fill="#e6e6e6">for 10,000 seeds</text>
+<text x="160" y="122" font-size="15" fill="#9a9ca3">20 simulated seconds each, 4 cores</text>
+<line x1="320" y1="30" x2="320" y2="120" stroke="#34363d"/>
+<text x="480" y="66" font-size="40" font-weight="700" fill="#e69f00">13,000×</text>
+<text x="480" y="98" font-size="17" fill="#e6e6e6">faster than real time</text>
+<text x="480" y="122" font-size="15" fill="#9a9ca3">1.5 ms per run on one core</text>
+<line x1="640" y1="30" x2="640" y2="120" stroke="#34363d"/>
+<text x="800" y="66" font-size="40" font-weight="700" fill="#e69f00">136 → 6</text>
+<text x="800" y="98" font-size="17" fill="#e6e6e6">faults after shrinking</text>
+<text x="800" y="122" font-size="15" fill="#9a9ca3">seed 54159, in 27 reruns</text>
+<line x1="960" y1="30" x2="960" y2="120" stroke="#34363d"/>
+<text x="1120" y="66" font-size="40" font-weight="700" fill="#e69f00">4 of 4</text>
+<text x="1120" y="98" font-size="17" fill="#e6e6e6">planted bugs caught</text>
+<text x="1120" y="122" font-size="15" fill="#9a9ca3">three nodes, high chaos</text>
+</g></svg>

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="250" viewBox="0 0 1280 250">
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9a9ca3"/></marker></defs>
+<rect width="1280" height="250" rx="10" fill="#202126"/>
+<g font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" fill="#e6e6e6" text-anchor="middle">
+<text x="640" y="36" font-size="15" fill="#9a9ca3">a 20-second run takes about 1.5 ms, so four cores get through about 2,500 seeds a second</text>
+<rect x="10" y="66" width="180" height="150" rx="8" fill="#2a2b31" stroke="#3a3c43"/>
+<text x="100" y="100" font-size="17" font-weight="600">Seed</text>
+<text x="100" y="134" font-size="13" fill="#9a9ca3">one 64-bit number</text>
+<text x="100" y="154" font-size="13" fill="#9a9ca3">picks every delay,</text>
+<text x="100" y="174" font-size="13" fill="#9a9ca3">fault and timeout</text>
+<rect x="226" y="66" width="180" height="150" rx="8" fill="#2a2b31" stroke="#3a3c43"/>
+<text x="316" y="100" font-size="17" font-weight="600">Fault plan</text>
+<text x="316" y="134" font-size="13" fill="#9a9ca3">crashes, partitions,</text>
+<text x="316" y="154" font-size="13" fill="#9a9ca3">packet loss, each</text>
+<text x="316" y="174" font-size="13" fill="#9a9ca3">with its undo</text>
+<line x1="194" y1="141" x2="222" y2="141" stroke="#9a9ca3" stroke-width="1.5" marker-end="url(#head)"/>
+<rect x="442" y="66" width="180" height="150" rx="8" fill="#2a2b31" stroke="#e69f00"/>
+<text x="532" y="100" font-size="17" font-weight="600">Simulator</text>
+<text x="532" y="134" font-size="13" fill="#9a9ca3">five Raft nodes and</text>
+<text x="532" y="154" font-size="13" fill="#9a9ca3">three clients on one</text>
+<text x="532" y="174" font-size="13" fill="#9a9ca3">thread, fake clock</text>
+<line x1="410" y1="141" x2="438" y2="141" stroke="#9a9ca3" stroke-width="1.5" marker-end="url(#head)"/>
+<rect x="658" y="66" width="180" height="150" rx="8" fill="#2a2b31" stroke="#3a3c43"/>
+<text x="748" y="100" font-size="17" font-weight="600">Checks</text>
+<text x="748" y="134" font-size="13" fill="#9a9ca3">two leaders, diverged</text>
+<text x="748" y="154" font-size="13" fill="#9a9ca3">logs, and a history</text>
+<text x="748" y="174" font-size="13" fill="#9a9ca3">no order explains</text>
+<line x1="626" y1="141" x2="654" y2="141" stroke="#9a9ca3" stroke-width="1.5" marker-end="url(#head)"/>
+<rect x="874" y="66" width="180" height="150" rx="8" fill="#2a2b31" stroke="#e69f00"/>
+<text x="964" y="100" font-size="17" font-weight="600">Shrinker</text>
+<text x="964" y="134" font-size="13" fill="#9a9ca3">drops faults while</text>
+<text x="964" y="154" font-size="13" fill="#9a9ca3">the same failure</text>
+<text x="964" y="174" font-size="13" fill="#9a9ca3">still happens</text>
+<line x1="842" y1="141" x2="870" y2="141" stroke="#9a9ca3" stroke-width="1.5" marker-end="url(#head)"/>
+<rect x="1090" y="66" width="180" height="150" rx="8" fill="#2a2b31" stroke="#3a3c43"/>
+<text x="1180" y="100" font-size="17" font-weight="600">Timeline</text>
+<text x="1180" y="134" font-size="13" fill="#9a9ca3">the few events that</text>
+<text x="1180" y="154" font-size="13" fill="#9a9ca3">matter, drawn</text>
+<text x="1180" y="174" font-size="13" fill="#9a9ca3">as an SVG</text>
+<line x1="1058" y1="141" x2="1086" y2="141" stroke="#9a9ca3" stroke-width="1.5" marker-end="url(#head)"/>
+</g></svg>
