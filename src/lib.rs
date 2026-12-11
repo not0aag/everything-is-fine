@@ -32,3 +32,4 @@ pub mod raft;
 pub mod rng;
 pub mod shrink;
 pub mod sim;
+pub mod svg;
