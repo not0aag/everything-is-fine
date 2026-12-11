@@ -10,4 +10,6 @@
 //! linearizability, and the cluster is watched for two leaders in one term
 //! and for two nodes applying different entries at the same index.
 
+pub mod kv;
+pub mod raft;
 pub mod rng;
