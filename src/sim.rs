@@ -224,12 +224,45 @@ pub struct Outcome {
     pub end: u64,
 }
 
+/// One message, as recorded by [`run_traced`].
+#[derive(Debug, Clone, Serialize)]
+pub struct Hop {
+    /// When it was sent.
+    pub sent: u64,
+    /// When it arrived or would have arrived; `None` if the network lost it on the way out.
+    pub arrives: Option<u64>,
+    /// Sender.
+    pub from: Dest,
+    /// Receiver.
+    pub to: Dest,
+    /// What it was: `request-vote`, `vote`, `vote-refused`, `append`, `heartbeat`, `append-reply`,
+    /// `request` or `response`.
+    pub kind: &'static str,
+    /// False if it was lost: to random loss, to a partition, or because its receiver was down.
+    pub delivered: bool,
+}
+
+fn kind(msg: &Msg) -> &'static str {
+    match msg {
+        Msg::RequestVote { .. } => "request-vote",
+        Msg::Vote { granted: true, .. } => "vote",
+        Msg::Vote { .. } => "vote-refused",
+        Msg::Append { entries, .. } if entries.is_empty() => "heartbeat",
+        Msg::Append { .. } => "append",
+        Msg::AppendReply { .. } => "append-reply",
+        Msg::Request { .. } => "request",
+        Msg::Response { .. } => "response",
+    }
+}
+
 #[derive(Debug, Clone)]
 enum Ev {
     Deliver {
         to: Dest,
         from: Dest,
         msg: Msg,
+        /// Index into the trace, when there is one.
+        hop: usize,
     },
     Timer {
         node: NodeId,
@@ -284,10 +317,24 @@ struct Sim<'a> {
     out: Outcome,
     leaders: BTreeMap<Term, NodeId>,
     committed: Vec<(Entry, NodeId)>,
+    /// Every message, when tracing. Recording draws no random numbers, so a traced run is the
+    /// same run as an untraced one.
+    trace: Option<Vec<Hop>>,
 }
 
 /// Runs one simulation with the given fault plan.
 pub fn run(s: &Settings, plan: &[Planned]) -> Outcome {
+    simulate(s, plan, false).0
+}
+
+/// Runs one simulation and also records every message sent, for drawing a run. The outcome is
+/// identical to [`run`]'s.
+pub fn run_traced(s: &Settings, plan: &[Planned]) -> (Outcome, Vec<Hop>) {
+    let (out, trace) = simulate(s, plan, true);
+    (out, trace.unwrap_or_default())
+}
+
+fn simulate(s: &Settings, plan: &[Planned], traced: bool) -> (Outcome, Option<Vec<Hop>>) {
     let mut sim = Sim {
         s,
         plan,
@@ -314,9 +361,10 @@ pub fn run(s: &Settings, plan: &[Planned]) -> Outcome {
         },
         leaders: BTreeMap::new(),
         committed: Vec::new(),
+        trace: traced.then(Vec::new),
     };
     sim.go();
-    sim.out
+    (sim.out, sim.trace)
 }
 
 impl Sim<'_> {
@@ -391,16 +439,18 @@ impl Sim<'_> {
 
     fn handle(&mut self, ev: Ev) {
         match ev {
-            Ev::Deliver { to, from, msg } => match to {
+            Ev::Deliver { to, from, msg, hop } => match to {
                 Dest::Node(n) => {
                     if let Dest::Node(f) = from {
                         if self.groups[f] != self.groups[n] {
                             self.out.stats.dropped += 1;
+                            self.lost(hop);
                             return;
                         }
                     }
                     let Some(node) = self.slots[n].node.as_mut() else {
                         self.out.stats.dropped += 1;
+                        self.lost(hop);
                         return;
                     };
                     let mut acts = Vec::new();
@@ -560,6 +610,7 @@ impl Sim<'_> {
         if let (Dest::Node(a), Dest::Node(b)) = (from, to) {
             if self.groups[a] != self.groups[b] {
                 self.out.stats.dropped += 1;
+                self.record(from, to, &msg, None);
                 return;
             }
         }
@@ -569,6 +620,7 @@ impl Sim<'_> {
             if between_nodes {
                 self.out.stats.dropped += 1;
             }
+            self.record(from, to, &msg, None);
             return;
         }
         let copies = if rng.chance(self.s.duplicate) { 2 } else { 1 };
@@ -579,14 +631,39 @@ impl Sim<'_> {
             } else {
                 rng.range(self.s.delay.0, self.s.delay.1)
             };
+            let hop = self.record(from, to, &msg, Some(self.now + d));
             self.push(
                 self.now + d,
                 Ev::Deliver {
                     to,
                     from,
                     msg: msg.clone(),
+                    hop,
                 },
             );
+        }
+    }
+
+    /// Adds a message to the trace, if there is one, and returns its index.
+    fn record(&mut self, from: Dest, to: Dest, msg: &Msg, arrives: Option<u64>) -> usize {
+        let Some(trace) = self.trace.as_mut() else {
+            return usize::MAX;
+        };
+        trace.push(Hop {
+            sent: self.now,
+            arrives,
+            from,
+            to,
+            kind: kind(msg),
+            delivered: arrives.is_some(),
+        });
+        trace.len() - 1
+    }
+
+    /// Marks a traced message as lost on arrival.
+    fn lost(&mut self, hop: usize) {
+        if let Some(h) = self.trace.as_mut().and_then(|t| t.get_mut(hop)) {
+            h.delivered = false;
         }
     }
 

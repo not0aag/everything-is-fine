@@ -3,8 +3,9 @@
 
 use fine::faults::{Intensity, generate};
 use fine::raft::Bug;
+use fine::raft::Dest;
 use fine::shrink::shrink;
-use fine::sim::{Outcome, Settings, Violation, run};
+use fine::sim::{Outcome, Settings, Violation, run, run_traced};
 
 fn settings(seed: u64, nodes: usize, bugs: &[Bug]) -> Settings {
     let mut s = Settings::new(seed);
@@ -116,6 +117,33 @@ fn shrinking_keeps_the_failure_and_drops_faults() {
         assert_eq!(kind(after), kind(original));
         // Replaying the shrunk plan gives the same result again.
         assert_eq!(run(&s, &small.plan).violation, small.outcome.violation);
+    }
+}
+
+#[test]
+fn tracing_a_run_does_not_change_it() {
+    for seed in [3, 54159] {
+        let s = settings(seed, 5, &[Bug::ForgetVote]);
+        let plan = generate(seed, 5, s.duration, Intensity::HIGH);
+        let plain = serde_json::to_string(&run(&s, &plan)).unwrap_or_default();
+        let (traced, hops) = run_traced(&s, &plan);
+        assert_eq!(plain, serde_json::to_string(&traced).unwrap_or_default());
+        // Duplicates make extra hops, so there are at least as many hops as counted messages, and
+        // every lost hop was counted as dropped.
+        let between = |h: &&fine::sim::Hop| matches!((h.from, h.to), (Dest::Node(_), Dest::Node(_)));
+        let sent = hops.iter().filter(between).count() as u64;
+        let lost = hops.iter().filter(between).filter(|h| !h.delivered).count() as u64;
+        assert!(
+            sent >= traced.stats.messages,
+            "{sent} hops, {} messages",
+            traced.stats.messages
+        );
+        assert!(
+            lost > 0 && lost <= traced.stats.dropped,
+            "{lost} lost, {} dropped",
+            traced.stats.dropped
+        );
+        assert!(hops.windows(2).all(|w| w[0].sent <= w[1].sent));
     }
 }
 

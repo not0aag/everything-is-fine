@@ -68,3 +68,7 @@ See [ADR 3](adr/0003-shrinking.md).
 `svg::timeline` draws one row per node: a thin gray line while it is a follower, an amber bar while a candidate, a blue bar while leader, a red dotted line while down, and a pale violet band while it can't reach a majority. Faults are numbered along the top to match the story the CLI prints (faults closer than a few pixels share one label, such as `5-6`), and the violation is a red line. For a linearizability failure a second panel shows the last eight operations on the failing key, one row each.
 
 `svg::window` picks what to draw: the whole run when nothing failed, the three seconds before a safety violation, or the span of those last eight operations.
+
+## Tracing a run
+
+`sim::run_traced` runs exactly what `sim::run` runs and also returns every message as a `Hop`: when it was sent, when it arrived (or would have), who sent it to whom, what kind it was, and whether it got there. A message can be lost three ways, and the trace marks all of them: the link's random draw drops it, a partition stands between the two nodes when it is sent or when it arrives, or the receiver is down when it arrives. Recording draws no random numbers, and `tests/properties.rs` checks that a traced run serialises to the same JSON as an untraced one. The `trace` example uses it to write the shrunk forget-vote run that the README animates.
