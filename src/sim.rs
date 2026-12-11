@@ -200,6 +200,9 @@ pub struct Stats {
     pub pending: u64,
     /// Events processed.
     pub events: u64,
+    /// Keys the linearizability checker gave up on. A run with any is not
+    /// a pass, only an absence of evidence.
+    pub undecided_keys: u64,
 }
 
 /// Everything a run produced.
@@ -360,6 +363,11 @@ impl Sim<'_> {
             }
         }
         self.out.end = self.now;
+        if self.out.violation.is_none() {
+            let report = crate::check::check_history(&self.out.history);
+            self.out.violation = report.violation;
+            self.out.stats.undecided_keys = report.undecided.len() as u64;
+        }
         self.out.stats.completed = self.out.history.iter().filter(|o| o.ret.is_some()).count() as u64;
         self.out.stats.pending = self.out.history.len() as u64 - self.out.stats.completed;
     }
