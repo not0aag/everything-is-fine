@@ -13,6 +13,8 @@
   <img src="docs/img/numbers.svg" alt="3.9 s for 10,000 seeds of 20 simulated seconds each on 4 cores; 13,000 times faster than real time, 1.5 ms per run on one core; 136 faults cut to 6 by the shrinker for seed 54159; 4 of 4 planted bugs caught on three nodes at high chaos" width="100%">
 </p>
 
+<p align="center"><b><a href="https://not0aag.github.io/try/everything-is-fine">Try it in your browser</a></b>: switch on a bug, replay seed 54159 and watch a second leader appear, with the simulator compiled to WebAssembly.</p>
+
 Distributed systems fail in ways that are hard to see and harder to repeat: a message arrives late, a node restarts at the wrong moment, and two machines both believe they are in charge. This project is a Raft key-value store and a simulator that attacks it. The simulator runs the whole cluster on one thread with a fake clock, throws crashes, partitions, packet loss and slow links at it, and checks everything the clients saw. When something breaks it cuts the run down to the handful of events that caused it and draws them.
 
 Every random choice in a run comes from one seed, so a failure found once can be replayed forever, byte for byte, on any machine.
